@@ -43,7 +43,7 @@ spring:
             - Path=/api/tips/**
 
         - id: reward-service
-          uri: lb://REWARD
+          uri: lb://REWARD-SERVICE
           predicates:
             - Path=/api/rewards/**
 
@@ -51,6 +51,31 @@ spring:
           uri: lb://AI-PREDICTOR
           predicates:
             - Path=/api/ai/**
+
+        # Route Swagger API docs from each microservice through the Gateway
+        - id: openapi-routes
+          uri: lb://GATEWAY
+          predicates:
+            - Path=/v3/api-docs/**
+          filters:
+            - RewritePath=/v3/api-docs/(?<segment>.*), /${segment}/v3/api-docs
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: school
+        url: /school/v3/api-docs
+      - name: quiz
+        url: /quiz/v3/api-docs
+      - name: action
+        url: /action/v3/api-docs
+      - name: tip
+        url: /tip/v3/api-docs
+      - name: reward-service
+        url: /reward-service/v3/api-docs
+      - name: ai-predictor
+        url: /ai-predictor/openapi.json
 
 eureka:
   client:

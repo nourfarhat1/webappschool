@@ -1,0 +1,60 @@
+server:
+  port: 8070
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:4200"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+      routes:
+        - id: school-service
+          uri: lb://SCHOOL
+          predicates:
+            - Path=/api/classes/**
+
+        - id: quiz-service
+          uri: lb://QUIZ
+          predicates:
+            - Path=/api/quizzes/**
+
+        - id: action-service
+          uri: lb://ACTION
+          predicates:
+            - Path=/api/actions/**
+
+        - id: tip-service
+          uri: lb://TIP
+          predicates:
+            - Path=/api/tips/**
+
+        - id: reward-service
+          uri: lb://REWARD
+          predicates:
+            - Path=/api/rewards/**
+
+        - id: ai-predictor-service
+          uri: lb://AI-PREDICTOR
+          predicates:
+            - Path=/api/ai/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true

@@ -1,0 +1,81 @@
+<div class="container">
+  <header>
+    <h1>{{ title }}</h1>
+    <p>All requests routed through API Gateway (<code>http://localhost:8070</code>)</p>
+  </header>
+
+  <div class="alerts">
+    @if (statusMessage) {
+      <div class="alert success">{{ statusMessage }}</div>
+    }
+    @if (errorMessage) {
+      <div class="alert error">{{ errorMessage }}</div>
+    }
+  </div>
+
+  <div class="grid">
+    <!-- Schools Card -->
+    <section class="card">
+      <h2>Schools</h2>
+      <button (click)="loadSchools()">Load Schools</button>
+      @if (schools.length > 0) {
+        <pre>{{ schools | json }}</pre>
+      }
+    </section>
+
+    <!-- Actions Card -->
+    <section class="card">
+      <h2>Eco-Actions</h2>
+      <button (click)="loadActions()">Load Actions</button>
+      @if (actions.length > 0) {
+        <pre>{{ actions | json }}</pre>
+      }
+    </section>
+
+    <!-- Rewards Card -->
+    <section class="card">
+      <h2>Rewards</h2>
+      <button (click)="loadRewards()">Load Rewards</button>
+      @if (rewards.length > 0) {
+        <pre>{{ rewards | json }}</pre>
+      }
+    </section>
+
+    <!-- AI Predictor Card -->
+    <section class="card ai-card">
+      <h2>AI Badge Predictor (Python)</h2>
+      <div class="form-grid">
+        <label>
+          Students
+          <input type="number" [(ngModel)]="aiInput.student_count" />
+        </label>
+        <label>
+          Water Actions
+          <input type="number" [(ngModel)]="aiInput.water_actions" />
+        </label>
+        <label>
+          Waste Actions
+          <input type="number" [(ngModel)]="aiInput.waste_actions" />
+        </label>
+        <label>
+          Energy Actions
+          <input type="number" [(ngModel)]="aiInput.energy_actions" />
+        </label>
+        <label>
+          Avg Quiz Score
+          <input type="number" [(ngModel)]="aiInput.avg_quiz_score" />
+        </label>
+      </div>
+      <button class="primary" (click)="runPrediction()">Predict Eco-Badge</button>
+
+      @if (prediction) {
+        <div class="result">
+          <p><strong>Predicted Badge:</strong> {{ prediction.predicted_badge }}</p>
+          <p><strong>Water Saved:</strong> {{ prediction.estimated_water_saved_liters }} L</p>
+          <p><strong>Waste Recycled:</strong> {{ prediction.estimated_waste_recycled_kg }} kg</p>
+          <p><em>{{ prediction.recommendation }}</em></p>
+        </div>
+      }
+    </section>
+  </div>
+</div>

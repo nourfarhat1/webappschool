@@ -11,13 +11,14 @@ BADGES = ["BRONZE", "SILVER", "GOLD"]
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await eureka_client.init_async(
-        eureka_server="http://localhost:8761/eureka",
+        eureka_server="http://192.168.208.1:8761/eureka",
         app_name="ai-predictor",
         instance_port=8086,
         instance_host="localhost",
         instance_ip="127.0.0.1",
     )
     yield
+
 app = FastAPI(title="EcoSchool AI Predictor", lifespan=lifespan)
 
 class PredictionInput(BaseModel):

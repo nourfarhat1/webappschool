@@ -4,6 +4,11 @@ server:
 spring:
   application:
     name: gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/ecoschool
   cloud:
     gateway:
       discovery:
@@ -11,16 +16,20 @@ spring:
           enabled: true
           lower-case-service-id: true
       globalcors:
+        add-to-simple-url-handler-mapping: true
         cors-configurations:
           '[/**]':
-            allowedOrigins: "http://localhost:4200"
+            allowedOrigins:
+              - "http://localhost:4200"
             allowedMethods:
               - GET
               - POST
               - PUT
               - DELETE
               - OPTIONS
-            allowedHeaders: "*"
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
       routes:
         - id: school-service
           uri: lb://SCHOOL
@@ -45,7 +54,7 @@ spring:
         - id: reward-service
           uri: lb://REWARD-SERVICE
           predicates:
-            - Path=/api/rewards/**
+            - Path=/api/reward/**
 
         - id: ai-predictor-service
           uri: lb://AI-PREDICTOR

@@ -1,0 +1,85 @@
+server:
+  port: 8070
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:4200"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+      routes:
+        - id: school-service
+          uri: lb://SCHOOL
+          predicates:
+            - Path=/api/classes/**
+
+        - id: quiz-service
+          uri: lb://QUIZ
+          predicates:
+            - Path=/api/quizzes/**
+
+        - id: action-service
+          uri: lb://ACTION
+          predicates:
+            - Path=/api/actions/**
+
+        - id: tip-service
+          uri: lb://TIP
+          predicates:
+            - Path=/api/tips/**
+
+        - id: reward-service
+          uri: lb://REWARD-SERVICE
+          predicates:
+            - Path=/api/rewards/**
+
+        - id: ai-predictor-service
+          uri: lb://AI-PREDICTOR
+          predicates:
+            - Path=/api/ai/**
+
+        # Route Swagger API docs from each microservice through the Gateway
+        - id: openapi-routes
+          uri: lb://GATEWAY
+          predicates:
+            - Path=/v3/api-docs/**
+          filters:
+            - RewritePath=/v3/api-docs/(?<segment>.*), /${segment}/v3/api-docs
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: school
+        url: /school/v3/api-docs
+      - name: quiz
+        url: /quiz/v3/api-docs
+      - name: action
+        url: /action/v3/api-docs
+      - name: tip
+        url: /tip/v3/api-docs
+      - name: reward-service
+        url: /reward-service/v3/api-docs
+      - name: ai-predictor
+        url: /ai-predictor/openapi.json
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true

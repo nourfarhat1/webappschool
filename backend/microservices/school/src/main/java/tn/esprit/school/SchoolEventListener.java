@@ -2,13 +2,13 @@ package tn.esprit.school;
 
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
-import tn.esprit.school.RabbitMQConfig;
+import tn.esprit.school.config.RabbitConfig;
 
 @Service
-public class ActionEventListener {
+public class SchoolEventListener {
 
-    @RabbitListener(queues = RabbitMQConfig.QUEUE)
-    public void handleActionCreated(String actionName) {
-        System.out.println(">>> [RabbitMQ] School Service received eco-action: " + actionName);
+    @RabbitListener(queues = RabbitConfig.SCHOOL_QUEUE)
+    public void onActionCreated(String message) {
+        System.out.println("[SCHOOL] Updating school stats for action: " + message);
     }
 }

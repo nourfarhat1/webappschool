@@ -1,0 +1,74 @@
+name: ecoschool
+
+include:
+  - path: ./monitoring/docker-compose.yml
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  eureka:
+    build: ./eureka
+    hostname: eureka
+    ports:
+      - "8761:8761"
+    restart: unless-stopped
+
+  gateway:
+    build: ./gateway
+    hostname: gateway
+    ports:
+      - "8070:8070"
+    environment:
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+    depends_on:
+      eureka:
+        condition: service_started
+    restart: unless-stopped
+
+  reward-service:
+    build: ./microservices/reward-service
+    hostname: reward-service
+    ports:
+      - "8085:8085"
+    environment:
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      eureka:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ai-predictor:
+    build: ./microservices/aipredictor
+    hostname: ai-predictor
+    ports:
+      - "8086:8086"
+    environment:
+      EUREKA_SERVER: http://eureka:8761/eureka
+      AI_PREDICTOR_INSTANCE_HOST: ai-predictor
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+    depends_on:
+      eureka:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped

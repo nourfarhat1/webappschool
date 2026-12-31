@@ -20,7 +20,7 @@ services:
       - ecoschool-net
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0
+    image: quay.io/keycloak/keycloak:latest
     container_name: ecoschool-keycloak
     command: start-dev --import-realm
     ports:
@@ -29,7 +29,7 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
     volumes:
-      - ../documentation/keycloak-realm-export.json:/opt/keycloak/data/import/ecoschool-realm.json:ro
+      - ../documentation/realm-export.json:/opt/keycloak/data/import/ecoschool-realm.json:ro
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080; echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; grep -q '200 OK' <&3 || exit 1"]
       interval: 15s
@@ -186,6 +186,7 @@ services:
         condition: service_healthy
     networks:
       - ecoschool-net
+
   # ============================================================
   # 5. MONITORING (Prometheus & Grafana)
   # ============================================================

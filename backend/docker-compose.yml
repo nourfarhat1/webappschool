@@ -1,5 +1,6 @@
 services:
   # ============================================================
+  # 1. INFRASTRUCTURE (RabbitMQ, Keycloak, Eureka, Action DB)
   # 1. INFRASTRUCTURE (MySQL, RabbitMQ, Keycloak, Eureka)
   # ============================================================
   mysql:
@@ -93,6 +94,25 @@ services:
     networks:
       - ecoschool-net
 
+  action-db:
+    image: postgres:16
+    container_name: ecoschool-action-db
+    environment:
+      POSTGRES_DB: action_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - action-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d action_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ecoschool-net
+
   # ============================================================
   # 2. API GATEWAY
   # ============================================================
@@ -168,10 +188,15 @@ services:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
+      SPRING_DATASOURCE_URL: jdbc:postgresql://action-db:5432/action_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
     depends_on:
       eureka:
         condition: service_healthy
       rabbitmq:
+        condition: service_healthy
+      action-db:
         condition: service_healthy
     networks:
       - ecoschool-net
@@ -265,5 +290,7 @@ networks:
     driver: bridge
 
 volumes:
+  action-db-data:
+  mysql-data:
   mysql-data:
   postgres-data:

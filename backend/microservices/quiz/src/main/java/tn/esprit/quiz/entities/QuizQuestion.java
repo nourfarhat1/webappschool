@@ -2,7 +2,10 @@ package tn.esprit.quiz.entities;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -26,6 +29,14 @@ public class QuizQuestion {
     private String topic;
 
     private String questionText;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "question_type")
+    private QuestionType type = QuestionType.MULTIPLE_CHOICE;
+
+    // Shown to the class after it answers
+    @Column(length = 1000)
+    private String explanation;
 
     // Id of the Keycloak user who created the question (empty until login is added)
     private UUID createdById;
@@ -73,5 +84,21 @@ public class QuizQuestion {
 
     public void setOptions(List<QuizOption> options) {
         this.options = options;
+    }
+
+    public QuestionType getType() {
+        return type;
+    }
+
+    public void setType(QuestionType type) {
+        this.type = type;
+    }
+
+    public String getExplanation() {
+        return explanation;
+    }
+
+    public void setExplanation(String explanation) {
+        this.explanation = explanation;
     }
 }

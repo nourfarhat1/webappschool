@@ -4,11 +4,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import tn.esprit.quiz.dto.AnswerResult;
+import tn.esprit.quiz.entities.QuestionType;
 import tn.esprit.quiz.entities.QuizOption;
 import tn.esprit.quiz.entities.QuizQuestion;
 import tn.esprit.quiz.repository.QuizQuestionRepository;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class QuizQuestionService {
@@ -42,6 +45,8 @@ public class QuizQuestionService {
         QuizQuestion existing = getById(id);
         existing.setTopic(question.getTopic());
         existing.setQuestionText(question.getQuestionText());
+        existing.setType(question.getType());
+        existing.setExplanation(question.getExplanation());
 
         // Replace the old options with the new ones
         question.getOptions().forEach(option -> option.setId(null));
@@ -55,6 +60,22 @@ public class QuizQuestionService {
         repository.delete(getById(id));
     }
 
+    // Checks one answer and gives the explanation
+    @Transactional(readOnly = true)
+    public AnswerResult checkAnswer(Long id, Long optionId) {
+        QuizQuestion question = getById(id);
+        QuizOption chosen = question.getOptions().stream()
+                .filter(option -> option.getId().equals(optionId))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "This option does not belong to question " + id));
+
+        String correctAnswer = question.getOptions().stream()
+                .filter(option -> Boolean.TRUE.equals(option.getIsCorrect()))
+                .map(QuizOption::getOptionText)
+                .collect(Collectors.joining(", "));
+        return new AnswerResult(Boolean.TRUE.equals(chosen.getIsCorrect()), correctAnswer, question.getExplanation());
+    }
+
     private void validate(QuizQuestion question) {
         if (question.getQuestionText() == null || question.getQuestionText().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "questionText is required");
@@ -63,8 +84,15 @@ public class QuizQuestionService {
         if (options == null || options.size() < 2) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A question needs at least 2 options");
         }
-        if (options.stream().noneMatch(option -> Boolean.TRUE.equals(option.getIsCorrect()))) {
+        long correctCount = options.stream().filter(option -> Boolean.TRUE.equals(option.getIsCorrect())).count();
+        if (correctCount == 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At least one option must be correct");
+        }
+        if (question.getType() == null) {
+            question.setType(QuestionType.MULTIPLE_CHOICE);
+        }
+        if (question.getType() == QuestionType.TRUE_FALSE && (options.size() != 2 || correctCount != 1)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A TRUE_FALSE question needs exactly 2 options and 1 correct answer");
         }
     }
 }

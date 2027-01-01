@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tn.esprit.quiz.dto.AnswerResult;
+import tn.esprit.quiz.dto.QuestionAnswer;
 import tn.esprit.quiz.entities.QuizQuestion;
 import tn.esprit.quiz.service.QuizQuestionService;
 
@@ -40,6 +42,11 @@ public class QuizQuestionController {
     @ResponseStatus(HttpStatus.CREATED)
     public QuizQuestion create(@RequestBody QuizQuestion question) {
         return service.create(question);
+    }
+
+    @PostMapping("/{id}/answer")
+    public AnswerResult answer(@PathVariable("id") Long id, @RequestBody QuestionAnswer answer) {
+        return service.checkAnswer(id, answer.optionId());
     }
 
     @PutMapping("/{id}")

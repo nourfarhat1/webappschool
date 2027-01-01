@@ -30,8 +30,14 @@ export class App {
   busy = signal(false);
   query = '';
   badge = '';
-  action = 'WATER action logged';
-  quiz = 'Quiz completed with score 90%';
+  eco = { classroomId: null as number | null, category: 'WATER', description: '', pointsEarned: 10 };
+  isTeacher = hasRole('TEACHER');
+  recordAction() {
+    this.api.save('actions', { ...this.eco, loggedById: keycloak.subject } as { id?: number }).subscribe({
+      next: () => { this.eco.description = ''; this.notify('Action recorded'); },
+      error: (e) => this.notify(this.message(e)),
+    });
+  }  quiz = 'Quiz completed with score 90%';
   ai: Record<string, number> = { student_count: 30, water_actions: 15, waste_actions: 20, energy_actions: 10, avg_quiz_score: 85 };
   aiFields = [['student_count', 'Students'], ['water_actions', 'Water actions'], ['waste_actions', 'Waste actions'], ['energy_actions', 'Energy actions'], ['avg_quiz_score', 'Average quiz score (%)']];
   private timer?: ReturnType<typeof setTimeout>;

@@ -32,17 +32,20 @@
     }
     @case ('activity') {
       <div class="cols">
-        <form class="panel" (ngSubmit)="publish('actions', action)">
-          <h2>Eco-action</h2>
-          <label>Type <select name="action" [(ngModel)]="action"><option value="WATER action logged">Water</option><option value="WASTE action logged">Waste</option><option value="ENERGY action logged">Energy</option></select></label>
-          <button class="primary">Record action</button>
-        </form>
-        <form class="panel" (ngSubmit)="publish('quizzes', quiz)">
-          <h2>Quiz result</h2>
-          <label>Message <input name="quiz" [(ngModel)]="quiz" required /></label>
-          <button class="primary" [disabled]="!quiz.trim()">Send result</button>
-        </form>
+        @if (isTeacher) {
+          <form class="panel" #af="ngForm" (ngSubmit)="recordAction()">
+            <h2>Eco-action</h2>
+            <label>Class <select name="classroomId" [(ngModel)]="eco.classroomId" required>
+              @for (c of classes(); track c.id) { <option [ngValue]="c.id">{{ c.schoolName }} - {{ c.className }}</option> }
+            </select></label>
+            <label>Type <select name="category" [(ngModel)]="eco.category"><option value="WATER">Water</option><option value="WASTE">Waste</option><option value="ENERGY">Energy</option></select></label>
+            <label>Description <input name="description" [(ngModel)]="eco.description" required pattern=".*\S.*" /></label>
+            <label>Points <input type="number" name="pointsEarned" [(ngModel)]="eco.pointsEarned" required min="1" /></label>
+            <button class="primary" [disabled]="af.invalid">Record action</button>
+          </form>
+        }
       </div>
+      <app-action-history [classes]="classes()" />
     }
     @case ('predictor') {
       <div class="cols">

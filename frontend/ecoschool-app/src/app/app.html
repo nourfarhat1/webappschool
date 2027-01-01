@@ -1,0 +1,117 @@
+<a class="skip" href="#main" (click)="$event.preventDefault(); main.focus()">Skip to content</a>
+<aside>
+  <div class="brand"><b>E</b> EcoSchool TN</div>
+  <nav aria-label="Main">
+    @for (n of nav; track n.id) {
+      <a [routerLink]="'/' + n.id" routerLinkActive="on" ariaCurrentWhenActive="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="n.icon" /></svg>{{ n.label }}</a>
+    }
+  </nav>
+</aside>
+<main #main id="main" tabindex="-1">
+  <header>
+    <div><h1>{{ page().label }}</h1><p>{{ page().about }}</p></div>
+    @if (page().id === 'classes') { <button class="primary" (click)="edit()">Add class</button> }
+    @if (page().id === 'rewards') { <button class="primary" (click)="edit()">Add reward</button> }
+  </header>
+
+  @switch (page().id) {
+    @case ('overview') {
+      <dl class="stats">
+        <div><dt>Classes</dt><dd>{{ errors()['classes'] ? '–' : classes().length }}</dd></div>
+        <div><dt>Students</dt><dd>{{ errors()['classes'] ? '–' : students() }}</dd></div>
+        <div><dt>Active rewards</dt><dd>{{ errors()['rewards'] ? '–' : activeRewards() }}</dd></div>
+      </dl>
+      <section class="panel">
+        <h2>Service responses</h2>
+        @if (errors()['health']) { <p role="alert">{{ errors()['health'] }}</p> }
+        @for (h of health(); track h[0]) { <p class="line"><b>{{ h[0] }}</b><span>{{ h[1] }}</span></p> }
+        <button (click)="load()">Refresh</button>
+      </section>
+    }
+    @case ('activity') {
+      <div class="cols">
+        <form class="panel" (ngSubmit)="publish('actions', action)">
+          <h2>Eco-action</h2>
+          <label>Type <select name="action" [(ngModel)]="action"><option value="WATER action logged">Water</option><option value="WASTE action logged">Waste</option><option value="ENERGY action logged">Energy</option></select></label>
+          <button class="primary">Record action</button>
+        </form>
+        <form class="panel" (ngSubmit)="publish('quizzes', quiz)">
+          <h2>Quiz result</h2>
+          <label>Message <input name="quiz" [(ngModel)]="quiz" required /></label>
+          <button class="primary" [disabled]="!quiz.trim()">Send result</button>
+        </form>
+      </div>
+    }
+    @case ('predictor') {
+      <div class="cols">
+        <form class="panel" #p="ngForm" (ngSubmit)="predict()">
+          @for (f of aiFields; track f[0]) {
+            <label>{{ f[1] }} <input type="number" min="0" required [name]="f[0]" [(ngModel)]="ai[f[0]]" /></label>
+          }
+          <button class="primary" [disabled]="p.invalid || busy()">{{ busy() ? 'Predicting…' : 'Predict badge' }}</button>
+        </form>
+        <section class="panel" aria-live="polite">
+          <h2>Result</h2>
+          @if (prediction(); as r) {
+            <p><span class="tag">{{ r.predicted_badge }}</span></p>
+            <p class="line"><b>Water saved</b><span>{{ r.estimated_water_saved_liters }} L</span></p>
+            <p class="line"><b>Waste recycled</b><span>{{ r.estimated_waste_recycled_kg }} kg</span></p>
+            <p>{{ r.recommendation }}</p>
+          } @else { <p>Enter the class figures, then predict a badge.</p> }
+        </section>
+      </div>
+    }
+    @default {
+      <div class="filters">
+        <input type="search" aria-label="Search" placeholder="Search by name or governorate" [(ngModel)]="query" />
+        @if (page().id === 'rewards') {
+          <select aria-label="Badge" [(ngModel)]="badge"><option value="">All badges</option><option>BRONZE</option><option>SILVER</option><option>GOLD</option></select>
+        }
+        <span>{{ rows().length }} shown</span>
+      </div>
+      @if (errors()[page().id]) {
+        <div class="panel" role="alert">{{ errors()[page().id] }} <button (click)="load()">Retry</button></div>
+      } @else {
+        <div class="panel table">
+          <table>
+            <thead><tr>
+              @if (page().id === 'classes') { <th>School</th><th>Class</th><th>Governorate</th><th>Students</th> }
+              @else { <th>Reward</th><th>Badge</th><th>Governorate</th><th>Points</th><th>Status</th> }
+              <th>Actions</th>
+            </tr></thead>
+            <tbody>
+              @for (r of rows(); track r.id) {
+                <tr>
+                  @if (page().id === 'classes') { <td>{{ r.schoolName }}</td><td>{{ r.className }}</td><td>{{ r.governorate }}</td><td>{{ r.studentCount }}</td> }
+                  @else { <td>{{ r.rewardName }}</td><td><span class="tag" [class]="'tag ' + r.badge">{{ r.badge }}</span></td><td>{{ r.governorate }}</td><td>{{ r.points }}</td><td>{{ r.active ? 'Active' : 'Inactive' }}</td> }
+                  <td><button (click)="edit(r)">Edit</button> <button (click)="remove(r)">Delete</button></td>
+                </tr>
+              } @empty { <tr><td colspan="6">No results. Add an entry or change the search.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+</main>
+
+@if (draft(); as d) {
+  <div class="shade" (click)="close()"></div>
+  <form class="drawer" role="dialog" aria-modal="true" aria-label="Edit entry" #f="ngForm" (ngSubmit)="save()">
+    <h2>{{ d.id ? 'Edit' : 'Add' }} {{ page().id === 'classes' ? 'class' : 'reward' }}</h2>
+    @if (page().id === 'classes') {
+      <label>School <input name="schoolName" [(ngModel)]="d.schoolName" required pattern=".*\S.*" autofocus /></label>
+      <label>Class <input name="className" [(ngModel)]="d.className" required pattern=".*\S.*" /></label>
+      <label>Students <input type="number" name="studentCount" [(ngModel)]="d.studentCount" required min="1" /></label>
+    } @else {
+      <label>Name <input name="rewardName" [(ngModel)]="d.rewardName" required autofocus /></label>
+      <label>Description <input name="description" [(ngModel)]="d.description" /></label>
+      <label>Points <input type="number" name="points" [(ngModel)]="d.points" required min="0" /></label>
+      <label>Badge <select name="badge" [(ngModel)]="d.badge"><option>BRONZE</option><option>SILVER</option><option>GOLD</option></select></label>
+      <label class="check"><input type="checkbox" name="active" [(ngModel)]="d.active" /> Active</label>
+    }
+    <label>Governorate <input name="governorate" [(ngModel)]="d.governorate" required pattern=".*\S.*" /></label>
+    <div><button class="primary" [disabled]="f.invalid || busy()">Save changes</button> <button type="button" (click)="close()">Cancel</button></div>
+  </form>
+}
+<div class="toast" role="status" [hidden]="!toast()">{{ toast() }}</div>

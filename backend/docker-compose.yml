@@ -1,0 +1,244 @@
+services:
+  # ============================================================
+  # 1. INFRASTRUCTURE (MySQL, RabbitMQ, Keycloak, Eureka)
+  # ============================================================
+  mysql:
+    image: mysql:8.4
+    container_name: ecoschool-mysql
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: school_db
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ecoschool-net
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: ecoschool-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ecoschool-net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: ecoschool-keycloak
+    command: start-dev --import-realm
+    ports:
+      - "8180:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ../documentation/realm-export.json:/opt/keycloak/data/import/ecoschool-realm.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000; echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; grep -q '200 OK' <&3 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    networks:
+      - ecoschool-net
+
+  eureka:
+    build: ./eureka
+    container_name: ecoschool-eureka
+    ports:
+      - "8761:8761"
+    environment:
+      SERVER_PORT: 8761
+      EUREKA_CLIENT_REGISTER_WITH_EUREKA: "false"
+      EUREKA_CLIENT_FETCH_REGISTRY: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ecoschool-net
+
+  # ============================================================
+  # 2. API GATEWAY
+  # ============================================================
+  gateway:
+    build: ./gateway
+    container_name: ecoschool-gateway
+    ports:
+      - "8070:8070"
+    environment:
+      SERVER_PORT: 8070
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/ecoschool
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/ecoschool/protocol/openid-connect/certs
+    depends_on:
+      eureka:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    networks:
+      - ecoschool-net
+
+  # ============================================================
+  # 3. BUSINESS MICROSERVICES (under ./microservices/)
+  # ============================================================
+  school:
+    build: ./microservices/school
+    container_name: ecoschool-school
+    ports:
+      - "8081:8081"
+    environment:
+      SERVER_PORT: 8081
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/school_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ecoschool-net
+
+  quiz:
+    build: ./microservices/quiz
+    container_name: ecoschool-quiz
+    ports:
+      - "8082:8082"
+    environment:
+      SERVER_PORT: 8082
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+    depends_on:
+      eureka:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ecoschool-net
+
+  action:
+    build: ./microservices/action
+    container_name: ecoschool-action
+    ports:
+      - "8083:8083"
+    environment:
+      SERVER_PORT: 8083
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+    depends_on:
+      eureka:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ecoschool-net
+
+  tip:
+    build: ./microservices/tip
+    container_name: ecoschool-tip
+    ports:
+      - "8084:8084"
+    environment:
+      SERVER_PORT: 8084
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+    depends_on:
+      eureka:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ecoschool-net
+
+  reward-service:
+    build: ./microservices/reward-service
+    container_name: ecoschool-reward
+    ports:
+      - "8085:8085"
+    environment:
+      SERVER_PORT: 8085
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+    depends_on:
+      eureka:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ecoschool-net
+
+  # ============================================================
+  # 4. AI PREDICTOR (Python FastAPI)
+  # ============================================================
+  ai-predictor:
+    build: ./microservices/aipredictor
+    container_name: ecoschool-ai-predictor
+    ports:
+      - "8086:8086"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      EUREKA_SERVER: http://eureka:8761/eureka/
+      INSTANCE_HOST: ai-predictor
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+    depends_on:
+      eureka:
+        condition: service_healthy
+    networks:
+      - ecoschool-net
+
+  # ============================================================
+  # 5. MONITORING (Prometheus & Grafana)
+  # ============================================================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: ecoschool-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - ecoschool-net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: ecoschool-grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - ecoschool-net
+
+networks:
+  ecoschool-net:
+    driver: bridge
+
+volumes:
+  mysql-data:

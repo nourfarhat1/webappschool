@@ -1,6 +1,7 @@
 import os
 import socket
 import logging
+import threading
 from contextlib import asynccontextmanager
 import joblib
 import numpy as np
@@ -10,8 +11,11 @@ from pydantic import BaseModel
 from sklearn.ensemble import RandomForestClassifier
 import py_eureka_client.eureka_client as eureka_client
 
+from rabbit_worker import run_rabbitmq_consumer
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("ai-predictor")
+logging.getLogger("ai-predictor.rabbitmq").setLevel(logging.INFO)
 
 MODEL_PATH = "eco_model.joblib"
 BADGES = ["BRONZE", "SILVER", "GOLD"]
@@ -39,6 +43,38 @@ def train_and_save_model():
 model = train_and_save_model()
 
 
+class PredictionInput(BaseModel):
+    student_count: int
+    water_actions: int
+    waste_actions: int
+    energy_actions: int
+    avg_quiz_score: float
+
+
+def compute_prediction(data: PredictionInput) -> dict:
+    features = np.array([[
+        data.student_count,
+        data.water_actions,
+        data.waste_actions,
+        data.energy_actions,
+        data.avg_quiz_score,
+    ]])
+    tier_idx = int(model.predict(features)[0])
+    water_saved = data.water_actions * data.student_count * 12
+    waste_saved = data.waste_actions * data.student_count * 1.5
+
+    return {
+        "predicted_badge": BADGES[tier_idx],
+        "estimated_water_saved_liters": water_saved,
+        "estimated_waste_recycled_kg": waste_saved,
+        "recommendation": "Increase WATER saving actions to maximize impact in Tunisia!",
+    }
+
+
+def handle_rabbit_request(payload: dict) -> dict:
+    return compute_prediction(PredictionInput(**payload))
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     eureka_server = os.getenv("EUREKA_SERVER", "http://localhost:8761/eureka/").rstrip("/") + "/"
@@ -63,8 +99,18 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print(f"[AI-PREDICTOR] Eureka registration FAILED: {e}", flush=True)
 
+    stop_event = threading.Event()
+    consumer_thread = threading.Thread(
+        target=run_rabbitmq_consumer,
+        args=(stop_event, handle_rabbit_request),
+        daemon=True,
+        name="rabbitmq-ai-consumer",
+    )
+    consumer_thread.start()
+
     yield
 
+    stop_event.set()
     try:
         await eureka_client.stop_async()
     except Exception:
@@ -82,14 +128,6 @@ app.add_middleware(
 )
 
 
-class PredictionInput(BaseModel):
-    student_count: int
-    water_actions: int
-    waste_actions: int
-    energy_actions: int
-    avg_quiz_score: float
-
-
 @app.get("/health")
 def health():
     return {"status": "UP"}
@@ -102,20 +140,4 @@ def hello():
 
 @app.post("/api/ai/predict")
 def predict(data: PredictionInput):
-    features = np.array([[
-        data.student_count,
-        data.water_actions,
-        data.waste_actions,
-        data.energy_actions,
-        data.avg_quiz_score,
-    ]])
-    tier_idx = int(model.predict(features)[0])
-    water_saved = data.water_actions * data.student_count * 12
-    waste_saved = data.waste_actions * data.student_count * 1.5
-
-    return {
-        "predicted_badge": BADGES[tier_idx],
-        "estimated_water_saved_liters": water_saved,
-        "estimated_waste_recycled_kg": waste_saved,
-        "recommendation": "Increase WATER saving actions to maximize impact in Tunisia!",
-    }
+    return compute_prediction(data)

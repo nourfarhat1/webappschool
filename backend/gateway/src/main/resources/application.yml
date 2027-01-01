@@ -6,6 +6,8 @@ spring:
     name: gateway
   cloud:
     gateway:
+      default-filters:
+        - PreserveHostHeader
       discovery:
         locator:
           enabled: true
@@ -66,17 +68,18 @@ spring:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+    urls-primary-name: reward-service
     urls:
+      - name: reward-service
+        url: /reward-service/v3/api-docs
+      - name: action
+        url: /action/v3/api-docs
       - name: school
         url: /school/v3/api-docs
       - name: quiz
         url: /quiz/v3/api-docs
-      - name: action
-        url: /action/v3/api-docs
       - name: tip
         url: /tip/v3/api-docs
-      - name: reward-service
-        url: /reward-service/v3/api-docs
       - name: ai-predictor
         url: /ai-predictor/openapi.json
 

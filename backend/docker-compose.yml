@@ -1,7 +1,26 @@
 services:
   # ============================================================
   # 1. INFRASTRUCTURE (RabbitMQ, Keycloak, Eureka, Action DB)
+  # 1. INFRASTRUCTURE (MySQL, RabbitMQ, Keycloak, Eureka)
   # ============================================================
+  mysql:
+    image: mysql:8.4
+    container_name: ecoschool-mysql
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: school_db
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ecoschool-net
+
   rabbitmq:
     image: rabbitmq:3-management
     container_name: ecoschool-rabbitmq
@@ -28,10 +47,11 @@ services:
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
     volumes:
       - ../documentation/realm-export.json:/opt/keycloak/data/import/ecoschool-realm.json:ro
     healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080; echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; grep -q '200 OK' <&3 || exit 1"]
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000; echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; grep -q '200 OK' <&3 || exit 1"]
       interval: 15s
       timeout: 10s
       retries: 10
@@ -108,7 +128,12 @@ services:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/school_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
     depends_on:
+      mysql:
+        condition: service_healthy
       eureka:
         condition: service_healthy
       rabbitmq:
@@ -242,3 +267,4 @@ networks:
 
 volumes:
   action-db-data:
+  mysql-data:

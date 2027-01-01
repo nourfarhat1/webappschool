@@ -38,6 +38,25 @@ services:
     networks:
       - ecoschool-net
 
+  postgres:
+    image: postgres:16
+    container_name: ecoschool-postgres
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: rewarddb
+      POSTGRES_USER: reward
+      POSTGRES_PASSWORD: reward
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reward -d rewarddb"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ecoschool-net
+
   keycloak:
     image: quay.io/keycloak/keycloak:latest
     container_name: ecoschool-keycloak
@@ -105,7 +124,7 @@ services:
     environment:
       SERVER_PORT: 8070
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/ecoschool
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/ecoschool
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/ecoschool/protocol/openid-connect/certs
     depends_on:
       eureka:
@@ -210,10 +229,15 @@ services:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/rewarddb
+      SPRING_DATASOURCE_USERNAME: reward
+      SPRING_DATASOURCE_PASSWORD: reward
     depends_on:
       eureka:
         condition: service_healthy
       rabbitmq:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
     networks:
       - ecoschool-net
@@ -268,3 +292,5 @@ networks:
 volumes:
   action-db-data:
   mysql-data:
+  mysql-data:
+  postgres-data:

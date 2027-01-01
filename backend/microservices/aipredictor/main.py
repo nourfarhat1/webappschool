@@ -71,8 +71,12 @@ def compute_prediction(data: PredictionInput) -> dict:
     }
 
 
-def handle_rabbit_request(payload: dict) -> dict:
-    return compute_prediction(PredictionInput(**payload))
+def handle_rabbit_request(payload) -> dict:
+    if isinstance(payload, dict) and "student_count" in payload:
+        return compute_prediction(PredictionInput(**payload))
+    message = payload.get("message") if isinstance(payload, dict) else str(payload)
+    logger.info("Received hello message via RabbitMQ: %s", message)
+    return {"status": "ok", "message": f"Hello received: {message}"}
 
 
 @asynccontextmanager

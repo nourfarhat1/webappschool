@@ -4,6 +4,12 @@ server:
 spring:
   application:
     name: gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/ecoschool
+          jwk-set-uri: http://localhost:8180/realms/ecoschool/protocol/openid-connect/certs
   cloud:
     gateway:
       default-filters:

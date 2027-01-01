@@ -1,52 +1,66 @@
 package tn.esprit.school;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/classes")
+@ApiResponse(responseCode = "401", description = "Missing or invalid token")
+@ApiResponse(responseCode = "403", description = "Role not allowed")
 public class SchoolClassController {
 
-    private final SchoolClassRepository repo;
+    private final SchoolClassService service;
 
-    public SchoolClassController(SchoolClassRepository repo) {
-        this.repo = repo;
+    public SchoolClassController(SchoolClassService service) {
+        this.service = service;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public SchoolClass create(@Valid @RequestBody SchoolClass body) {
-        return repo.save(body);
+    @Operation(summary = "Create a class (SCHOOL_ADMIN)")
+    @ApiResponse(responseCode = "201", description = "Created")
+    @ApiResponse(responseCode = "400", description = "Invalid data")
+    @ApiResponse(responseCode = "409", description = "Class already exists")
+    public SchoolClassResponse create(@Valid @RequestBody SchoolClassRequest body) {
+        return service.create(body);
     }
 
     @GetMapping
-    public List<SchoolClass> findAll() {
-        return repo.findAll();
+    @Operation(summary = "List classes")
+    @ApiResponse(responseCode = "200", description = "OK")
+    public List<SchoolClassResponse> findAll() {
+        return service.findAll();
     }
 
     @GetMapping("/{id}")
-    public SchoolClass findOne(@PathVariable("id") Long id) {
-        return repo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    @Operation(summary = "Get one class")
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "404", description = "Not found")
+    public SchoolClassResponse findOne(@PathVariable("id") Long id) {
+        return service.findOne(id);
     }
 
     @PutMapping("/{id}")
-    public SchoolClass update(@PathVariable("id") Long id,
-                              @Valid @RequestBody SchoolClass body) {
-        SchoolClass existing = findOne(id);
-        existing.setSchoolName(body.getSchoolName());
-        existing.setGovernorate(body.getGovernorate());
-        existing.setClassName(body.getClassName());
-        existing.setStudentCount(body.getStudentCount());
-        return repo.save(existing);
+    @Operation(summary = "Update a class (SCHOOL_ADMIN)")
+    @ApiResponse(responseCode = "200", description = "Updated")
+    @ApiResponse(responseCode = "400", description = "Invalid data")
+    @ApiResponse(responseCode = "404", description = "Not found")
+    @ApiResponse(responseCode = "409", description = "Class already exists")
+    public SchoolClassResponse update(@PathVariable("id") Long id,
+                                      @Valid @RequestBody SchoolClassRequest body) {
+        return service.update(id, body);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Delete a class (SCHOOL_ADMIN)")
+    @ApiResponse(responseCode = "204", description = "Deleted")
+    @ApiResponse(responseCode = "404", description = "Not found")
     public void delete(@PathVariable("id") Long id) {
-        repo.delete(findOne(id));
+        service.delete(id);
     }
 }

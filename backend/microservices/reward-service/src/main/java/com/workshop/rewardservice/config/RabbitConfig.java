@@ -10,8 +10,8 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitConfig {
 
-    public static final String EXCHANGE = "ecoschool.events";
-    public static final String AI_REQUEST_QUEUE = "ai.predict.requests";
+    public static final String EXCHANGE = "reward.events";
+    public static final String AI_REQUEST_QUEUE = "reward.events.queue";
     public static final String AI_REQUEST_ROUTING_KEY = "ai.predict.request";
 
     @Bean

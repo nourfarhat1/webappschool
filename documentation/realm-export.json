@@ -2717,5 +2717,61 @@
   },
   "clientPolicies": {
     "policies": []
-  }
+  },
+  "users": [
+    {
+      "username": "admin1",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "admin1@ecoschool.tn",
+      "firstName": "Admin",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "test123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SCHOOL_ADMIN"
+      ]
+    },
+    {
+      "username": "teacher1",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "teacher1@ecoschool.tn",
+      "firstName": "Teacher",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "test123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "TEACHER"
+      ]
+    },
+    {
+      "username": "coordinator1",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "coordinator1@ecoschool.tn",
+      "firstName": "Coordinator",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "test123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "COORDINATOR"
+      ]
+    }
+  ]
 }

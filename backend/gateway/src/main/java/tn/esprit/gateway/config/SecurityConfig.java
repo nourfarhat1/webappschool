@@ -42,6 +42,7 @@ public class SecurityConfig {
                                 "/api/ai/predict", "/api/rewards/ai/predict")
                         .hasAnyRole(ADMIN, TEACHER, COORDINATOR)
                         // writes
+                        .pathMatchers(HttpMethod.POST, "/api/quizzes/publish").hasAnyRole(TEACHER, COORDINATOR)
                         .pathMatchers("/api/classes/**").hasRole(ADMIN)
                         .pathMatchers("/api/actions/**").hasRole(TEACHER)
                         .pathMatchers("/api/quizzes/**", "/api/tips/**").hasRole(COORDINATOR)

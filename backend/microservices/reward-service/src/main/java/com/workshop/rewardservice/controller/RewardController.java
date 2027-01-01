@@ -1,11 +1,13 @@
 package com.workshop.rewardservice.controller;
 
 import com.workshop.rewardservice.client.ActionClient;
+import com.workshop.rewardservice.client.AiPredictorClient;
 import com.workshop.rewardservice.client.AiPredictorRabbitClient;
 import com.workshop.rewardservice.client.QuizClient;
 import com.workshop.rewardservice.client.SchoolClient;
 import com.workshop.rewardservice.client.TipClient;
 import com.workshop.rewardservice.dto.PredictionRequest;
+import com.workshop.rewardservice.dto.PredictionResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,23 +27,27 @@ public class RewardController {
     private final ActionClient actionClient;
     private final QuizClient quizClient;
     private final TipClient tipClient;
+    private final AiPredictorClient aiPredictorClient;
     private final AiPredictorRabbitClient aiPredictorRabbitClient;
 
     public RewardController(SchoolClient schoolClient,
                             ActionClient actionClient,
                             QuizClient quizClient,
                             TipClient tipClient,
+                            AiPredictorClient aiPredictorClient,
                             AiPredictorRabbitClient aiPredictorRabbitClient) {
         this.schoolClient = schoolClient;
         this.actionClient = actionClient;
         this.quizClient = quizClient;
         this.tipClient = tipClient;
+        this.aiPredictorClient = aiPredictorClient;
         this.aiPredictorRabbitClient = aiPredictorRabbitClient;
     }
 
-    @GetMapping("/reward")
-    public String getRewardGreeting() {
-        return "ٱلسَّلَامُ عَلَيْكُمْ";
+    @GetMapping("/rewards/ai")
+    public ResponseEntity<String> getAiGreeting() {
+        aiPredictorRabbitClient.sendHello("Hello from reward-service");
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body("Hello message queued");
     }
 
     @GetMapping("/rewards/test/school")
@@ -75,14 +81,7 @@ public class RewardController {
     }
 
     @PostMapping("/rewards/ai/predict")
-    public ResponseEntity<?> predictViaRabbitMq(@RequestBody PredictionRequest request) {
-        try {
-            return aiPredictorRabbitClient.predict(request)
-                    .<ResponseEntity<?>>map(ResponseEntity::ok)
-                    .orElseGet(() -> ResponseEntity.status(HttpStatus.GATEWAY_TIMEOUT)
-                            .body("Timed out waiting for ai-predictor RabbitMQ reply (10s). Make sure ai-predictor is running."));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body("RabbitMQ AI call failed: " + e.getMessage());
-        }
+    public ResponseEntity<PredictionResponse> predictViaFeign(@RequestBody PredictionRequest request) {
+        return ResponseEntity.ok(aiPredictorClient.predict(request));
     }
 }

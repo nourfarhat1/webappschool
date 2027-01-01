@@ -6,12 +6,14 @@
       <a [routerLink]="'/' + n.id" routerLinkActive="on" ariaCurrentWhenActive="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="n.icon" /></svg>{{ n.label }}</a>
     }
   </nav>
+  <p>{{ username }}</p>
+  <button type="button" (click)="logout()">Log out</button>
 </aside>
 <main #main id="main" tabindex="-1">
   <header>
     <div><h1>{{ page().label }}</h1><p>{{ page().about }}</p></div>
-    @if (page().id === 'classes') { <button class="primary" (click)="edit()">Add class</button> }
-    @if (page().id === 'rewards') { <button class="primary" (click)="edit()">Add reward</button> }
+    @if (page().id === 'classes' && canEdit()) { <button class="primary" (click)="edit()">Add class</button> }
+    @if (page().id === 'rewards' && canEdit()) { <button class="primary" (click)="edit()">Add reward</button> }
   </header>
 
   @switch (page().id) {
@@ -84,7 +86,7 @@
                 <tr>
                   @if (page().id === 'classes') { <td>{{ r.schoolName }}</td><td>{{ r.className }}</td><td>{{ r.governorate }}</td><td>{{ r.studentCount }}</td> }
                   @else { <td>{{ r.rewardName }}</td><td><span class="tag" [class]="'tag ' + r.badge">{{ r.badge }}</span></td><td>{{ r.governorate }}</td><td>{{ r.points }}</td><td>{{ r.active ? 'Active' : 'Inactive' }}</td> }
-                  <td><button (click)="edit(r)">Edit</button> <button (click)="remove(r)">Delete</button></td>
+                  <td>@if (canEdit()) { <button (click)="edit(r)">Edit</button> <button (click)="remove(r)">Delete</button> }</td>
                 </tr>
               } @empty { <tr><td colspan="6">No results. Add an entry or change the search.</td></tr> }
             </tbody>

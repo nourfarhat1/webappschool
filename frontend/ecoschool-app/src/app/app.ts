@@ -1,6 +1,7 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { EcoApiService } from './services/eco-api';
+import { hasRole, keycloak } from './core/keycloak';
 
 @Component({ selector: 'app-root', templateUrl: './app.html', standalone: false, styleUrl: './app.css' })
 export class App {
@@ -14,6 +15,11 @@ export class App {
     { id: 'predictor', label: 'Badge predictor', about: 'Estimate a class badge and its impact.', icon: 'M4 20V4M4 20h16M8 16l4-5 3 3 5-7' },
   ];
   page = signal(this.nav[0]);
+  username = keycloak.tokenParsed?.['preferred_username'];
+  logout() { keycloak.logout({ redirectUri: location.origin + '/' }); }
+  canEdit() {
+    return this.page().id === 'classes' ? hasRole('SCHOOL_ADMIN') : hasRole('SCHOOL_ADMIN', 'COORDINATOR');
+  }
   classes = signal<any[]>([]);
   rewards = signal<any[]>([]);
   health = signal<[string, string][]>([]);

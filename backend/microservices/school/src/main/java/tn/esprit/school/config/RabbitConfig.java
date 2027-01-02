@@ -23,4 +23,14 @@ public class RabbitConfig {
     public Binding schoolActionBinding(Queue schoolQueue, TopicExchange ecoschoolExchange) {
         return BindingBuilder.bind(schoolQueue).to(ecoschoolExchange).with("action.created");
     }
+
+    @Bean
+    public Queue schoolTipQueue() {
+        return new Queue("school.tips.queue", true);
+    }
+
+    @Bean
+    public Binding schoolTipBinding(Queue schoolTipQueue, TopicExchange ecoschoolExchange) {
+        return BindingBuilder.bind(schoolTipQueue).to(ecoschoolExchange).with("tip.created");
+    }
 }

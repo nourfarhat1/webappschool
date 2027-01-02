@@ -113,6 +113,19 @@ services:
     networks:
       - ecoschool-net
 
+  config-server:
+    build: ./config-server
+    container_name: ecoschool-config
+    ports:
+      - "8888:8888"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8888/tip/default || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ecoschool-net
+
   # ============================================================
   # 2. API GATEWAY
   # ============================================================
@@ -204,14 +217,20 @@ services:
   tip:
     build: ./microservices/tip
     container_name: ecoschool-tip
+    volumes:
+      - tip-data:/data
     ports:
       - "8084:8084"
     environment:
       SERVER_PORT: 8084
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/tipdb
+      CONFIG_SERVER_URL: http://config-server:8888
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
     depends_on:
+      config-server:
+        condition: service_healthy
       eureka:
         condition: service_healthy
       rabbitmq:
@@ -292,4 +311,5 @@ networks:
 volumes:
   action-db-data:
   mysql-data:
+  tip-data:
   postgres-data:

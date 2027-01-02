@@ -14,6 +14,7 @@
     <div><h1>{{ page().label }}</h1><p>{{ page().about }}</p></div>
     @if (page().id === 'classes' && canEdit()) { <button class="primary" (click)="edit()">Add class</button> }
     @if (page().id === 'rewards' && canEdit()) { <button class="primary" (click)="edit()">Add reward</button> }
+    @if (page().id === 'tips' && canEdit()) { <button class="primary" (click)="edit()">Add tip</button> }
   </header>
 
   @switch (page().id) {
@@ -68,7 +69,7 @@
     }
     @default {
       <div class="filters">
-        <input type="search" aria-label="Search" placeholder="Search by name or governorate" [(ngModel)]="query" />
+        <input type="search" aria-label="Search" [placeholder]="page().id === 'tips' ? 'Search by title or category' : 'Search by name or governorate'" [(ngModel)]="query" />
         @if (page().id === 'rewards') {
           <select aria-label="Badge" [(ngModel)]="badge"><option value="">All badges</option><option>BRONZE</option><option>SILVER</option><option>GOLD</option></select>
         }
@@ -81,6 +82,7 @@
           <table>
             <thead><tr>
               @if (page().id === 'classes') { <th>School</th><th>Class</th><th>Governorate</th><th>Students</th> }
+              @else if (page().id === 'tips') { <th>Title</th><th>Category</th><th>Tip</th> }
               @else { <th>Reward</th><th>Badge</th><th>Governorate</th><th>Points</th><th>Status</th> }
               <th>Actions</th>
             </tr></thead>
@@ -88,6 +90,7 @@
               @for (r of rows(); track r.id) {
                 <tr>
                   @if (page().id === 'classes') { <td>{{ r.schoolName }}</td><td>{{ r.className }}</td><td>{{ r.governorate }}</td><td>{{ r.studentCount }}</td> }
+                  @else if (page().id === 'tips') { <td>{{ r.title }}</td><td><span class="tag">{{ r.category }}</span></td><td>{{ r.content }}</td> }
                   @else { <td>{{ r.rewardName }}</td><td><span class="tag" [class]="'tag ' + r.badge">{{ r.badge }}</span></td><td>{{ r.governorate }}</td><td>{{ r.points }}</td><td>{{ r.active ? 'Active' : 'Inactive' }}</td> }
                   <td>@if (canEdit()) { <button (click)="edit(r)">Edit</button> <button (click)="remove(r)">Delete</button> }</td>
                 </tr>
@@ -103,11 +106,15 @@
 @if (draft(); as d) {
   <div class="shade" (click)="close()"></div>
   <form class="drawer" role="dialog" aria-modal="true" aria-label="Edit entry" #f="ngForm" (ngSubmit)="save()">
-    <h2>{{ d.id ? 'Edit' : 'Add' }} {{ page().id === 'classes' ? 'class' : 'reward' }}</h2>
+    <h2>{{ d.id ? 'Edit' : 'Add' }} {{ page().id === 'classes' ? 'class' : page().id === 'tips' ? 'tip' : 'reward' }}</h2>
     @if (page().id === 'classes') {
       <label>School <input name="schoolName" [(ngModel)]="d.schoolName" required pattern=".*\S.*" autofocus /></label>
       <label>Class <input name="className" [(ngModel)]="d.className" required pattern=".*\S.*" /></label>
       <label>Students <input type="number" name="studentCount" [(ngModel)]="d.studentCount" required min="1" /></label>
+    } @else if (page().id === 'tips') {
+      <label>Title <input name="title" [(ngModel)]="d.title" required maxlength="100" pattern=".*\S.*" autofocus /></label>
+      <label>Tip <input name="content" [(ngModel)]="d.content" required maxlength="1000" pattern=".*\S.*" /></label>
+      <label>Category <select name="category" [(ngModel)]="d.category"><option>WATER</option><option>WASTE</option><option>ENERGY</option></select></label>
     } @else {
       <label>Name <input name="rewardName" [(ngModel)]="d.rewardName" required autofocus /></label>
       <label>Description <input name="description" [(ngModel)]="d.description" /></label>
@@ -115,7 +122,7 @@
       <label>Badge <select name="badge" [(ngModel)]="d.badge"><option>BRONZE</option><option>SILVER</option><option>GOLD</option></select></label>
       <label class="check"><input type="checkbox" name="active" [(ngModel)]="d.active" /> Active</label>
     }
-    <label>Governorate <input name="governorate" [(ngModel)]="d.governorate" required pattern=".*\S.*" /></label>
+    @if (page().id !== 'tips') { <label>Governorate <input name="governorate" [(ngModel)]="d.governorate" required pattern=".*\S.*" /></label> }
     <div><button class="primary" [disabled]="f.invalid || busy()">Save changes</button> <button type="button" (click)="close()">Cancel</button></div>
   </form>
 }

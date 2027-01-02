@@ -4,3 +4,5 @@ target/
 node_modules/
 .angular/
 backend/microservices/aipredictor/venv/
+
+backend/microservices/tip/data/

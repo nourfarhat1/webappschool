@@ -1,0 +1,77 @@
+{
+  "info": {
+    "name": "Tip service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8084/api/tips",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Save water\", \"content\": \"Close the tap\", \"category\": \"WATER\"}"
+        }
+      }
+    },
+    {
+      "name": "List",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/api/tips"
+      }
+    },
+    {
+      "name": "Get one",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/api/tips/1"
+      }
+    },
+    {
+      "name": "Update",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:8084/api/tips/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Save water\", \"content\": \"Close the tap\", \"category\": \"WATER\"}"
+        }
+      }
+    },
+    {
+      "name": "Delete",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:8084/api/tips/1"
+      }
+    },
+    {
+      "name": "Missing tip (404)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/api/tips/9999"
+      }
+    },
+    {
+      "name": "Call from school",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8081/api/classes/tips"
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+<section class="shelf">
+  <div class="top">
+    <input type="search" aria-label="Search" placeholder="Search a question" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+    <button type="button" class="big" (click)="edit()">Add a question</button>
+  </div>
+
+  <div class="topics" role="group" aria-label="Filter by topic">
+    <button type="button" class="chip all" [class.on]="!topic()" [attr.aria-pressed]="!topic()" (click)="topic.set('')">All {{ questions().length }}</button>
+    @for (t of filters(); track t.name) {
+      <button type="button" [class]="'chip ' + t.name" [class.on]="topic() === t.name" [attr.aria-pressed]="topic() === t.name" (click)="topic.set(t.name)">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path [attr.d]="icon(t.name)" /></svg>{{ label(t.name) }} {{ t.count }}
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="note" role="alert"><p>{{ error() }}</p><button type="button" class="big" (click)="load()">Try again</button></div>
+  }
+
+  <div class="cards">
+    @for (q of rows(); track q.id) {
+      <article [class]="'card ' + q.topic">
+        <div class="tab">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path [attr.d]="icon(q.topic)" /></svg>
+          <b>{{ label(q.topic) }}</b>
+          <span>{{ q.type === 'TRUE_FALSE' ? 'True or false' : 'Multiple choice' }}</span>
+        </div>
+        <div class="body">
+          <h3>{{ q.questionText }}</h3>
+          <ul>
+            @for (o of q.options; track $index) {
+              <li [class.correct]="o.isCorrect">
+                @if (o.isCorrect) { <svg viewBox="0 0 24 24" role="img" aria-label="Correct answer"><path d="M4 12.5 10 18 20 6" /></svg> }
+                {{ o.optionText }}
+              </li>
+            }
+          </ul>
+          @if (q.explanation) { <p>{{ q.explanation }}</p> }
+          <div class="tools">
+            <button type="button" (click)="edit(q)">Edit</button>
+            <button type="button" class="delete" (click)="remove(q)">Delete</button>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+  @if (!rows().length && !error()) {
+    <div class="note"><p>{{ loading() ? 'Loading the questions…' : 'No questions here. Add one, or change your search.' }}</p></div>
+  }
+</section>
+
+@if (draft(); as d) {
+  <div class="shade" (click)="close()"></div>
+  <form class="drawer" role="dialog" aria-modal="true" aria-label="Edit question" #f="ngForm" (ngSubmit)="save(d)" (keydown.escape)="close()">
+    <h2>{{ d.id ? 'Edit question' : 'Add question' }}</h2>
+    <label>Topic <input name="topic" list="quiz-topics" [(ngModel)]="d.topic" required pattern=".*\S.*" /></label>
+    <datalist id="quiz-topics">@for (t of topics(); track t) { <option [value]="t"></option> }</datalist>
+    <label>Question <input name="questionText" [(ngModel)]="d.questionText" required pattern=".*\S.*" maxlength="255" /></label>
+    <label>Type
+      <select name="type" [ngModel]="d.type" (ngModelChange)="changeType(d, $event)">
+        <option value="MULTIPLE_CHOICE">Multiple choice</option>
+        <option value="TRUE_FALSE">True or false</option>
+      </select>
+    </label>
+    <fieldset>
+      <legend>Answers (tick the correct one)</legend>
+      @for (o of d.options; track o; let i = $index) {
+        <div class="option">
+          <input type="checkbox" [name]="'correct' + key(o)" [ngModel]="o.isCorrect" (ngModelChange)="setCorrect(d, i, $event)" [attr.aria-label]="'Answer ' + (i + 1) + ' is correct'" />
+          <input [name]="'option' + key(o)" [(ngModel)]="o.optionText" required pattern=".*\S.*" maxlength="255" [readonly]="d.type === 'TRUE_FALSE'" [attr.aria-label]="'Answer ' + (i + 1)" />
+          @if (d.type !== 'TRUE_FALSE' && d.options.length > 2) {
+            <button type="button" [attr.aria-label]="'Remove answer ' + (i + 1)" (click)="removeOption(d, i)">Remove</button>
+          }
+        </div>
+      }
+      @if (d.type !== 'TRUE_FALSE' && d.options.length < 6) { <button type="button" (click)="addOption(d)">Add an answer</button> }
+    </fieldset>
+    <label>Explanation shown after the answer <input name="explanation" [(ngModel)]="d.explanation" maxlength="1000" /></label>
+    @if (formError()) { <p class="problem" role="alert">{{ formError() }}</p> }
+    <div class="tools"><button class="primary" [disabled]="f.invalid || busy()">Save changes</button> <button type="button" (click)="close()">Cancel</button></div>
+  </form>
+}

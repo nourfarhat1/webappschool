@@ -9,6 +9,7 @@ export class App {
   nav = [
     { id: 'overview', label: 'Overview', about: 'Programme totals and service health.', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
     { id: 'classes', label: 'Classes', about: 'Participating school classes.', icon: 'M3 20V9l9-5 9 5v11zM9 20v-6h6v6' },
+    { id: 'quiz', label: 'Quiz', about: 'Play, learn and grow your garden.', icon: 'M12 21V11M12 11C12 6 9 4 4 4c0 5 3 7 8 7zM12 14c0-4 3-6 8-6 0 4-3 6-8 6' },
     { id: 'rewards', label: 'Rewards', about: 'Badges and points by governorate.', icon: 'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8 14l-1 7 5-3 5 3-1-7' },
     { id: 'activity', label: 'Activity', about: 'Record eco-actions and quiz results.', icon: 'M3 12h4l3-8 4 16 3-8h4' },
     { id: 'predictor', label: 'Badge predictor', about: 'Estimate a class badge and its impact.', icon: 'M4 20V4M4 20h16M8 16l4-5 3 3 5-7' },

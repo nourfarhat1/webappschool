@@ -1,0 +1,58 @@
+<section class="scene">
+  <div class="sky">
+    @if (error()) {
+      <div class="bubble" role="alert"><p>{{ error() }}</p></div>
+      @if (!items().length) { <button type="button" class="big" (click)="start()">Try again</button> }
+    }
+
+    @if (finished()) {
+      <h2>{{ score() === items().length ? 'Everything is in the right bin!' : 'The yard is clean!' }}</h2>
+      <p class="lead">You sorted {{ score() }} out of {{ items().length }} objects correctly.</p>
+      <div class="actions">
+        <button type="button" class="big" (click)="start()">Play again</button>
+        <button type="button" class="big quiet" (click)="previous()">Look at my answers</button>
+        <button type="button" class="big quiet" (click)="menu.emit()">Back to menu</button>
+      </div>
+    } @else if (item(); as i) {
+      <div class="bar">
+        <button type="button" class="link" (click)="menu.emit()">Menu</button>
+        <p class="count">Object {{ index() + 1 }} of {{ items().length }}</p>
+        <button type="button" class="link" [disabled]="index() === 0 || (!!current() && !result())" (click)="previous()">Previous</button>
+      </div>
+      <h2>Which bin does it go in?</h2>
+      <div class="object" [class.done]="result()" [draggable]="!current()" (dragstart)="drag($event)" (dragend)="over.set(null)">
+        <span aria-hidden="true">{{ picture(i.name) }}</span>
+        <b>{{ i.name }}</b>
+      </div>
+      <div aria-live="polite">
+        @if (result(); as r) {
+          <div class="bubble">
+            <p><b>{{ r.correct ? 'Yes, well done!' : 'Almost! It goes in the ' + binName(r.correctAnswer) + ' bin.' }}</b></p>
+            @if (r.explanation) { <p>{{ r.explanation }}</p> }
+          </div>
+          <button type="button" id="waste-next" class="big" (click)="next()">{{ index() + 1 === items().length ? 'See my score' : 'Next object' }}</button>
+        } @else {
+          <p class="lead">Press a bin, or drag the object onto it.</p>
+        }
+      </div>
+    } @else if (loading()) {
+      <p class="lead">Bringing out the bins…</p>
+    } @else if (!error()) {
+      <h2>There is nothing to sort yet</h2>
+      <p class="lead">Ask your coordinator to add some objects.</p>
+    }
+  </div>
+  <div class="soil bins">
+    @for (b of bins; track b.id) {
+      <button type="button" [class]="'bin ' + b.id + ' ' + state(b.id)" [disabled]="!item() || !!current()"
+        (click)="put(b.id)" (dragover)="hover($event, b.id)" (dragleave)="over.set(null)" (drop)="drop($event, b.id)">
+        <svg viewBox="0 0 90 110" aria-hidden="true">
+          <g class="lid"><path d="M8 22h74v11H8zM35 14h20v8H35z" /></g>
+          <path class="body" d="M14 36h62l-6 66a6 6 0 0 1-6 5H26a6 6 0 0 1-6-5z" />
+          <path class="smile" d="M36 62v3M54 62v3M35 76c5 7 15 7 20 0" />
+        </svg>
+        <b>{{ b.label }}</b>
+      </button>
+    }
+  </div>
+</section>

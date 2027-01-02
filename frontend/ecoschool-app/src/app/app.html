@@ -28,6 +28,7 @@
         <button (click)="load()">Refresh</button>
       </section>
     }
+    @case ('quiz') { <router-outlet /> }
     @case ('activity') {
       <div class="cols">
         <form class="panel" (ngSubmit)="publish('actions', action)">

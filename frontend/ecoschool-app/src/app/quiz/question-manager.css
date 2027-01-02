@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700&display=swap');
+
+/* Same look as the games: sky, garden colours and the rounded font */
+:host { --leaf: #2c8a4b; display: block; font-family: 'Baloo Bhaijaan 2', 'Trebuchet MS', sans-serif; font-size: 17px; line-height: 1.35; }
+
+.shelf { background: #c5e9f7; border-radius: 24px; padding: clamp(14px, 2.5vw, 28px); }
+.top { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.top input { flex: 1 1 240px; border: 0; border-radius: 16px; padding: 10px 18px; font-size: 18px; }
+.big { border: 0; border-radius: 16px; padding: 10px 24px; font-size: 18px; font-weight: 700; background: var(--ink); color: #fff; }
+.big:hover { background: #1f4558; }
+
+/* One colour for each topic */
+.chip, .card { --c: #2c8a4b; --on: #fff; }
+.WATER { --c: #1f6fb8; }
+.ENERGY { --c: #ffd166; --on: var(--ink); }
+.RECYCLING { --c: #0f7478; }
+
+.topics { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.chip { display: flex; align-items: center; gap: 8px; border: 0; border-radius: 14px; padding: 7px 16px; font-weight: 700; background: #fff; }
+.chip.all { --c: var(--ink); }
+.chip:hover { background: #eef8fc; }
+.chip.on { background: var(--c); color: var(--on); }
+.chip svg { width: 20px; height: 20px; }
+.chip svg, .tab svg { fill: currentColor; stroke: none; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+.card { display: flex; flex-direction: column; background: #fff; border-radius: 20px; overflow: hidden; }
+.tab { display: flex; align-items: center; gap: 8px; padding: 8px 18px; background: var(--c); color: var(--on); }
+.tab svg { width: 24px; height: 24px; }
+.tab b { font-size: 19px; }
+.tab span { margin-left: auto; font-size: 15px; }
+.body { flex: 1; display: flex; flex-direction: column; padding: 14px 18px 16px; }
+h3 { margin: 0 0 10px; font-size: 20px; line-height: 1.2; }
+ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+li { display: flex; align-items: center; gap: 8px; background: #eef4f6; border-radius: 10px; padding: 5px 12px; }
+li.correct { background: #dcf3e3; color: #1b6636; font-weight: 700; }
+li svg { flex: none; width: 18px; height: 18px; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+p { margin: 0 0 12px; font-size: 16px; color: #45606c; }
+
+.tools { display: flex; gap: 8px; margin-top: auto; }
+.tools button { border-radius: 12px; padding: 6px 18px; font-weight: 700; }
+.delete { color: #a8321a; }
+.delete:hover { background: #fdebe6; }
+
+.note { background: #fff; border-radius: 20px; padding: 18px; margin-bottom: 16px; text-align: center; }
+.note p:last-child { margin: 0; }
+
+/* The form on the right */
+.drawer { width: min(440px, 100%); padding: 24px; }
+.drawer h2 { font-size: 26px; }
+.drawer input:not([type='checkbox']), .drawer select { border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.drawer input:not([type='checkbox']):focus, .drawer select:focus { border-color: var(--ink); }
+.drawer button { border-radius: 12px; font-weight: 700; }
+.drawer .tools button { padding: 10px 20px; }
+fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+.option { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.option input:not([type='checkbox']) { flex: 1; min-width: 0; }
+.option input[type='checkbox'] { flex: none; width: 24px; height: 24px; accent-color: var(--leaf); }
+.problem { color: #a8321a; font-weight: 700; }

@@ -80,6 +80,59 @@ public class QuizDataLoader implements CommandLineRunner {
                 "False! Plastic can stay in nature for hundreds of years.");
         trueFalse("ENERGY", "A computer in sleep mode uses no electricity at all.", false,
                 "False! It uses less, but it still uses a little. Turn it off completely.");
+
+        choice("WATER", "What can you do with the water used to wash vegetables?",
+                "If it has no soap in it, this water is good for plants.",
+                "Water the plants with it", "Pour it down the sink", "Drink it");
+        choice("WATER", "When is the best time to water a garden in summer?",
+                "It is cooler in the early morning, so less water evaporates.",
+                "Early in the morning", "At noon", "When it is very windy");
+        choice("WATER", "Where can a school get free water for its garden?",
+                "Rain from the roof can be stored in a tank and used for the plants.",
+                "From the rain on the roof", "From the sea", "From bottles of drinking water");
+        trueFalse("WATER", "Most of the water on Earth is fresh water that we can drink.", false,
+                "False! About 97% of it is salty. Fresh water is precious.");
+
+        choice("WASTE", "What is the best thing to do with good food you did not finish?",
+                "Keeping food for later means less waste, and nothing good is lost.",
+                "Keep it for later", "Throw it in the bin", "Leave it on the table");
+        choice("WASTE", "What is the best way to carry your shopping?",
+                "The same strong bag can be used again and again.",
+                "In a reusable bag", "In a new plastic bag each time", "In two plastic bags");
+        choice("WASTE", "Which snack makes the least waste?",
+                "An apple has no packaging, and its core can become compost.",
+                "An apple", "Sweets wrapped one by one", "Juice in a small plastic bottle");
+        trueFalse("WASTE", "Rubbish left on the beach can hurt sea animals.", true,
+                "True! Animals can eat it or get caught in it.");
+
+        choice("ENERGY", "How do you keep a cooled classroom cool with less energy?",
+                "Closed doors and windows keep the cool air inside.",
+                "Close the doors and windows", "Open all the windows", "Leave the air conditioner on all night");
+        choice("ENERGY", "What is the cleanest way to go somewhere near?",
+                "Walking and cycling use no fuel, and they are good for your health.",
+                "Walking or cycling", "Going by car", "Going by motorbike");
+        choice("ENERGY", "What should you do with the charger when the phone is full?",
+                "A charger left plugged in can still use a little electricity.",
+                "Unplug it", "Leave it plugged in", "Plug in a second one");
+        trueFalse("ENERGY", "Daylight can light a classroom without using electricity.", true,
+                "True! Open the curtains before you turn on the lights.");
+
+        choice("RECYCLING", "Which bin should you use for empty plastic bottles?",
+                "Plastic bottles can be recycled into new objects.",
+                "Plastic recycling bin", "Paper bin", "Food waste bin");
+        choice("RECYCLING", "Why do we rinse a jar before recycling it?",
+                "Food left in a jar can dirty the other things in the bin.",
+                "So it does not dirty the rest", "To make it heavier", "To change its colour");
+        choice("RECYCLING", "What can be made from recycled paper?",
+                "Old paper is mixed with water, cleaned and turned into new paper.",
+                "A new notebook", "A glass window", "A metal spoon");
+        choice("RECYCLING", "Which one should NOT go in the paper bin?",
+                "Dirty or wet paper is very hard to recycle.",
+                "A used tissue", "An old notebook", "A clean cardboard box");
+        trueFalse("RECYCLING", "Glass can be recycled again and again.", true,
+                "True! Old glass is melted to make new glass.");
+        trueFalse("RECYCLING", "Making a can from recycled metal uses more energy than making a new one.", false,
+                "False! Using recycled metal saves a lot of energy.");
     }
 
     private void loadWasteItems() {

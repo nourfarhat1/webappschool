@@ -5,11 +5,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.quiz.dto.AnswerResult;
+import tn.esprit.quiz.dto.PlayOption;
+import tn.esprit.quiz.dto.PlayQuestion;
 import tn.esprit.quiz.entities.QuestionType;
 import tn.esprit.quiz.entities.QuizOption;
 import tn.esprit.quiz.entities.QuizQuestion;
 import tn.esprit.quiz.repository.QuizQuestionRepository;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -58,6 +62,30 @@ public class QuizQuestionService {
     @Transactional
     public void delete(Long id) {
         repository.delete(getById(id));
+    }
+
+    // Picks random questions for a game, without showing the correct answers
+    @Transactional(readOnly = true)
+    public List<PlayQuestion> newGame(String topic, int count) {
+        if (count < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "count must be at least 1");
+        }
+        List<QuizQuestion> questions = new ArrayList<>(repository.findAll());
+        if (topic != null && !topic.isBlank()) {
+            questions.removeIf(question -> !topic.equalsIgnoreCase(question.getTopic()));
+        }
+        Collections.shuffle(questions);
+        return questions.stream().limit(count).map(this::toPlayQuestion).toList();
+    }
+
+    private PlayQuestion toPlayQuestion(QuizQuestion question) {
+        List<PlayOption> options = new ArrayList<>();
+        question.getOptions().forEach(option -> options.add(new PlayOption(option.getId(), option.getOptionText())));
+        // Mix the options, but keep True before False
+        if (question.getType() != QuestionType.TRUE_FALSE) {
+            Collections.shuffle(options);
+        }
+        return new PlayQuestion(question.getId(), question.getTopic(), question.getQuestionText(), question.getType(), options);
     }
 
     // Checks one answer and gives the explanation

@@ -8,9 +8,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.quiz.dto.AnswerResult;
+import tn.esprit.quiz.dto.PlayQuestion;
 import tn.esprit.quiz.dto.QuestionAnswer;
 import tn.esprit.quiz.entities.QuizQuestion;
 import tn.esprit.quiz.service.QuizQuestionService;
@@ -32,6 +34,12 @@ public class QuizQuestionController {
         return service.getAll();
     }
 
+
+    @GetMapping("/play")
+    public List<PlayQuestion> play(@RequestParam(name = "topic", required = false) String topic,
+                                   @RequestParam(name = "count", defaultValue = "5") int count) {
+        return service.newGame(topic, count);
+    }
 
     @GetMapping("/{id}")
     public QuizQuestion getById(@PathVariable("id") Long id) {

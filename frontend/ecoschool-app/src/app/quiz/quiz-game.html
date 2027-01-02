@@ -1,0 +1,60 @@
+<section class="scene">
+  <div class="sky">
+    @if (error()) {
+      <div class="bubble" role="alert"><p>{{ error() }}</p></div>
+      @if (!topics().length) { <button type="button" class="big" (click)="loadTopics()">Try again</button> }
+    }
+
+    @if (finished()) {
+      <h2>{{ message() }}</h2>
+      <p class="lead">You grew {{ score() }} {{ score() === 1 ? 'flower' : 'flowers' }} out of {{ questions().length }}.</p>
+      <div class="actions">
+        <button type="button" class="big" (click)="again()">Play again</button>
+        <button type="button" class="big quiet" (click)="previous()">Look at my answers</button>
+        <button type="button" class="big quiet" (click)="loadTopics()">Back to menu</button>
+      </div>
+    } @else if (question(); as q) {
+      <div class="bar">
+        <button type="button" class="link" (click)="loadTopics()">Menu</button>
+        <p class="count">Question {{ index() + 1 }} of {{ questions().length }}</p>
+        <button type="button" class="link" [disabled]="index() === 0 || (!!current() && !result())" (click)="previous()">Previous</button>
+      </div>
+      <h2>{{ q.questionText }}</h2>
+      <div class="answers" [class.two]="q.type === 'TRUE_FALSE'">
+        @for (o of q.options; track o.id) {
+          <button type="button" class="answer" [class]="'answer ' + state(o)" [disabled]="!!current()" (click)="choose(o)">{{ o.optionText }}</button>
+        }
+      </div>
+      <div aria-live="polite">
+        @if (result(); as r) {
+          <div class="bubble">
+            <p><b>{{ r.correct ? 'Yes, well done!' : 'Almost! The answer is: ' + r.correctAnswer }}</b></p>
+            @if (r.explanation) { <p>{{ r.explanation }}</p> }
+          </div>
+          <button type="button" id="quiz-next" class="big" (click)="next()">{{ index() + 1 === questions().length ? 'See my garden' : 'Next question' }}</button>
+        }
+      </div>
+    } @else if (loading()) {
+      <p class="lead">Getting the seeds ready…</p>
+    } @else if (topics().length) {
+      <h2>What shall we plant today?</h2>
+      <p class="lead">Each right answer grows a flower.</p>
+      <div class="topics">
+        @for (t of topics(); track t.name) {
+          <button type="button" [class]="'topic ' + t.name" (click)="start(t.name)">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path [attr.d]="t.icon" /></svg>
+            <b>{{ t.label }}</b>
+            <span>{{ t.count }} {{ t.count === 1 ? 'question' : 'questions' }}</span>
+          </button>
+        }
+      </div>
+      <button type="button" class="big quiet" (click)="start()">Surprise me with a mix</button>
+    } @else if (!error()) {
+      <h2>There are no questions yet</h2>
+      <p class="lead">Add one in the Questions tab, then come back to play.</p>
+    }
+  </div>
+  <div class="soil">
+    <app-garden-row [results]="results()" [total]="questions().length || 5" />
+  </div>
+</section>

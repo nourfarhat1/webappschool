@@ -1,5 +1,6 @@
 services:
   # ============================================================
+  # 1. INFRASTRUCTURE (RabbitMQ, Keycloak, Eureka, Action DB)
   # 1. INFRASTRUCTURE (MySQL, RabbitMQ, Keycloak, Eureka)
   # ============================================================
   mysql:
@@ -34,6 +35,25 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - ecoschool-net
+
+  postgres:
+    image: postgres:16
+    container_name: ecoschool-postgres
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: rewarddb
+      POSTGRES_USER: reward
+      POSTGRES_PASSWORD: reward
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reward -d rewarddb"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     networks:
       - ecoschool-net
 
@@ -74,6 +94,25 @@ services:
     networks:
       - ecoschool-net
 
+  action-db:
+    image: postgres:16
+    container_name: ecoschool-action-db
+    environment:
+      POSTGRES_DB: action_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - action-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d action_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ecoschool-net
+
   # ============================================================
   # 2. API GATEWAY
   # ============================================================
@@ -85,7 +124,7 @@ services:
     environment:
       SERVER_PORT: 8070
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/ecoschool
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/ecoschool
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/ecoschool/protocol/openid-connect/certs
     depends_on:
       eureka:
@@ -149,10 +188,15 @@ services:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
+      SPRING_DATASOURCE_URL: jdbc:postgresql://action-db:5432/action_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
     depends_on:
       eureka:
         condition: service_healthy
       rabbitmq:
+        condition: service_healthy
+      action-db:
         condition: service_healthy
     networks:
       - ecoschool-net
@@ -185,10 +229,15 @@ services:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/rewarddb
+      SPRING_DATASOURCE_USERNAME: reward
+      SPRING_DATASOURCE_PASSWORD: reward
     depends_on:
       eureka:
         condition: service_healthy
       rabbitmq:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
     networks:
       - ecoschool-net
@@ -241,4 +290,6 @@ networks:
     driver: bridge
 
 volumes:
+  action-db-data:
   mysql-data:
+  postgres-data:

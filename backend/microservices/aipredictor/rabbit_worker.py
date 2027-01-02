@@ -5,8 +5,8 @@ import threading
 
 import pika
 
-EXCHANGE = "ecoschool.events"
-REQUEST_QUEUE = "ai.predict.requests"
+EXCHANGE = "reward.events"
+REQUEST_QUEUE = "reward.events.queue"
 REQUEST_ROUTING_KEY = "ai.predict.request"
 RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "localhost")
 RABBITMQ_PORT = int(os.getenv("RABBITMQ_PORT", "5672"))
@@ -39,23 +39,17 @@ def run_rabbitmq_consumer(stop_event: threading.Event, handle_request):
 
             def on_request(ch, method, props, body):
                 try:
-                    payload = json.loads(body.decode("utf-8"))
-                    result = handle_request(payload)
-                except Exception as exc:
-                    logger.exception("Failed to handle RabbitMQ prediction request")
-                    result = {"error": str(exc)}
-
-                if props.reply_to:
-                    ch.basic_publish(
-                        exchange="",
-                        routing_key=props.reply_to,
-                        body=json.dumps(result).encode("utf-8"),
-                        properties=pika.BasicProperties(
-                            correlation_id=props.correlation_id,
-                            content_type="application/json",
-                        ),
-                    )
-                ch.basic_ack(delivery_tag=method.delivery_tag)
+                    payload = body.decode("utf-8")
+                    try:
+                        data = json.loads(payload)
+                    except Exception:
+                        data = payload
+                    result = handle_request(data)
+                    logger.info("Processed async RabbitMQ message: %s", result)
+                except Exception:
+                    logger.exception("Failed to handle RabbitMQ message")
+                finally:
+                    ch.basic_ack(delivery_tag=method.delivery_tag)
 
             channel.basic_consume(queue=REQUEST_QUEUE, on_message_callback=on_request)
             logger.info("RabbitMQ consumer listening on queue '%s'", REQUEST_QUEUE)
